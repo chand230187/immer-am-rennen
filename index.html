@@ -144,6 +144,13 @@ footer{margin-top:18px;font-size:11.5px;letter-spacing:.04em;color:var(--muted);
   .card{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
+/* short screens: compact layout so everything fits above the fold */
+@media (max-height:740px){
+  .logo{height:34px}
+  .cover-wrap{margin:10px 0 10px;width:min(56vw,190px,26svh)}
+  .cta-apple{min-height:44px}
+  footer{margin-top:8px}
+}
 </style>
 
 <!-- Meta Pixel Code -->
@@ -212,25 +219,20 @@ src="https://www.facebook.com/tr?id=1180098041255276&ev=PageView&noscript=1"/></
 
 <script>
 (function () {
-  var ALBUM = 'https://open.spotify.com/album/2K3WnzSRf5jazNrvffiCKr';
+  // Tracking only: events are fired synchronously on tap.
+  // Links stay plain native <a href>: the browser handles the tap itself,
+  // so iOS Universal Links / in-app browsers open Spotify, Apple Music, Instagram and TikTok directly.
   function track(fn) { try { if (typeof window.fbq === 'function') fn(); } catch (e) {} }
-  function go(e, url, delay, fire) {
-    // keep modified clicks (new tab, long-press) native
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { track(fire); return; }
-    e.preventDefault();
-    track(fire);
-    setTimeout(function () { window.location.href = url; }, delay);
-  }
   var cta = document.getElementById('cta-spotify');
-  cta.addEventListener('click', function (e) {
-    go(e, cta.href || ALBUM, 180, function () {
+  if (cta) cta.addEventListener('click', function () {
+    track(function () {
       fbq('trackCustom', 'SpotifyClick', { content_name: 'Immer Am Rennen', button: 'listen_album' });
       fbq('track', 'Lead', { content_name: 'Immer Am Rennen Spotify Click' });
     });
   });
   var apple = document.getElementById('cta-apple');
-  apple.addEventListener('click', function (e) {
-    go(e, apple.href, 180, function () {
+  if (apple) apple.addEventListener('click', function () {
+    track(function () {
       fbq('trackCustom', 'AppleMusicClick', { content_name: 'Immer Am Rennen', button: 'listen_album' });
       fbq('track', 'Lead', { content_name: 'Immer Am Rennen Apple Music Click' });
     });
@@ -238,8 +240,8 @@ src="https://www.facebook.com/tr?id=1180098041255276&ev=PageView&noscript=1"/></
   var follows = document.querySelectorAll('.follow a[data-platform]');
   for (var i = 0; i < follows.length; i++) {
     (function (a) {
-      a.addEventListener('click', function (e) {
-        go(e, a.href, 150, function () {
+      a.addEventListener('click', function () {
+        track(function () {
           fbq('trackCustom', 'FollowClick', { platform: a.getAttribute('data-platform') });
         });
       });
@@ -249,12 +251,3 @@ src="https://www.facebook.com/tr?id=1180098041255276&ev=PageView&noscript=1"/></
 </script>
 </body>
 </html>
-
-<style>
-@media (max-height:740px){
-  .logo{height:34px}
-  .cover-wrap{margin:10px 0 10px;width:min(56vw,190px,26svh)}
-  .cta-apple{min-height:44px}
-  footer{margin-top:8px}
-}
-</style>
