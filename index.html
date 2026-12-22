@@ -261,5 +261,43 @@ posthog.init('phc_rwHP75gid6kGdpFKatCcwjK97jaiLeRLEYTtpCgob25T',{api_host:'https
   }
 })();
 </script>
+<script>
+(function () {
+  // Spotify deep links: open the native app from Instagram/FB in-app browsers.
+  // Runs after the tracking listeners above, so Pixel events fire synchronously first.
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  if (!isIOS && !isAndroid) return; // Desktop: native href
+  function bind(el, web, ios, intent) {
+    if (!el) return;
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (isAndroid) { window.location.href = intent; return; }
+      var timer;
+      function cancel() {
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('pagehide', cancel);
+        window.removeEventListener('blur', cancel);
+      }
+      function onVis() { if (document.hidden) cancel(); }
+      document.addEventListener('visibilitychange', onVis);
+      window.addEventListener('pagehide', cancel);
+      window.addEventListener('blur', cancel);
+      timer = setTimeout(function () { cancel(); window.location.href = web; }, 1200);
+      window.location.href = ios;
+    });
+  }
+  bind(document.getElementById('cta-spotify'),
+    'https://open.spotify.com/album/2K3WnzSRf5jazNrvffiCKr',
+    'spotify://album/2K3WnzSRf5jazNrvffiCKr',
+    'intent://open.spotify.com/album/2K3WnzSRf5jazNrvffiCKr#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url=https%3A%2F%2Fopen.spotify.com%2Falbum%2F2K3WnzSRf5jazNrvffiCKr;end');
+  bind(document.querySelector('.follow a[data-platform="spotify"]'),
+    'https://open.spotify.com/artist/72PsBkkT1OJOyOcMZGo5RB',
+    'spotify://artist/72PsBkkT1OJOyOcMZGo5RB',
+    'intent://open.spotify.com/artist/72PsBkkT1OJOyOcMZGo5RB#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url=https%3A%2F%2Fopen.spotify.com%2Fartist%2F72PsBkkT1OJOyOcMZGo5RB;end');
+})();
+</script>
 </body>
 </html>
